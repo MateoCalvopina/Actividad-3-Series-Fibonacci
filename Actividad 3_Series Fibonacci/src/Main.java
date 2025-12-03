@@ -1,0 +1,97 @@
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Ingrese la cantidad de elementos que desea generar: ");
+        int n = sc.nextInt();
+
+        // Variables para Fibonacci
+        int a = 0, b = 1, fib = 0;
+
+        // Variables para primos
+        int posiblePrimo = 2;
+        int contadorPrimos = 0;
+
+        int denominador = 1;
+
+        // Variables para el patrón de raíces y potencias
+        int bloque = 1;
+        int cerosEnBloque = 1; // cantidad de potencias sin raíz en el bloque
+        int unosEnBloque = 2;  // cantidad de raíces en el bloque
+        int indexEnBloque = 0;
+
+        boolean usarRaiz = false;
+
+        float sumaTotal = 0f;
+
+        for (int i = 0; i < n; i++) {
+            // Calcular Fibonacci
+            if (i == 0) fib = 0;
+            else if (i == 1) fib = 1;
+            else {
+                fib = a + b;
+                a = b;
+                b = fib;
+            }
+
+            // Encontrar el primo en la posición i
+            int primo = 0;
+            while (contadorPrimos <= i) {
+                boolean esPrimo = true;
+                for (int j = 2; j <= Math.sqrt(posiblePrimo); j++) {
+                    if (posiblePrimo % j == 0) {
+                        esPrimo = false;
+                        break;
+                    }
+                }
+                if (esPrimo) {
+                    primo = posiblePrimo;
+                    contadorPrimos++;
+                }
+                posiblePrimo++;
+            }
+
+            // Decidir si usamos raíz o potencia según el patrón
+            if (indexEnBloque < cerosEnBloque) {
+                usarRaiz = false; // potencia
+            } else {
+                usarRaiz = true; // raíz
+            }
+
+            indexEnBloque++;
+
+            // Cuando terminamos el bloque, actualizamos las cantidades para el siguiente
+            if (indexEnBloque >= cerosEnBloque + unosEnBloque) {
+                bloque++;
+                cerosEnBloque += 2;
+                unosEnBloque += 2;
+                indexEnBloque = 0;
+            }
+
+            float resultado;
+
+            if (!usarRaiz) {
+                // Potencia: fib^primo / denominador
+                resultado = (float) (Math.pow(fib, primo) / denominador);
+            } else {
+                // Raíz: sqrt(fib / denominador)
+                resultado = (float) Math.sqrt((float) fib / denominador);
+            }
+
+            // Aplicar signo: si usamos raíz es negativo, si no es positivo
+            if (usarRaiz) {
+                sumaTotal -= resultado;
+                System.out.println((i + 1) + ". - √((" + fib + ")/" + denominador + ") = " + resultado);
+            } else {
+                sumaTotal += resultado;
+                System.out.println((i + 1) + ". + (" + fib + ")^" + primo + " / " + denominador + " = " + resultado);
+            }
+
+            denominador++;
+        }
+
+        System.out.println("Sumatoria total = " + sumaTotal);
+    }
+}
